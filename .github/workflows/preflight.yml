@@ -1,0 +1,52 @@
+# Runs Palomar's own verification workflow on a public repository and commit. It submits nothing.
+# Before a new submission, set both pipeline commits below to the latest commit of PalomarRegistry/PalomarSubmission (they must be equal).
+name: Palomar preflight
+run-name: "Preflight ${{ inputs.repository }} @ ${{ inputs.commit }}"
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: Public GitHub repository, owner/name
+        required: true
+        type: string
+      commit:
+        description: Full 40-character commit
+        required: true
+        type: string
+      project_path:
+        description: Folder of the Lean project
+        default: "."
+        type: string
+      comparator_config_path:
+        description: Comparator configuration, path from the repository root
+        default: comparator.json
+        type: string
+      formalization_metadata_path:
+        description: formalization.yaml, path from the repository root
+        default: formalization.yaml
+        type: string
+      authorization_relationship:
+        description: Your relationship to the formalization
+        default: I am a responsible author or maintainer
+        type: string
+      request_id:
+        description: Exactly 12 lowercase letters or digits
+        default: preflight001
+        type: string
+permissions:
+  contents: read
+jobs:
+  preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@b3d78093e93301e243d36678236afbfa3bced66a
+    with:
+      repository: ${{ inputs.repository }}
+      commit: ${{ inputs.commit }}
+      pipeline_commit: b3d78093e93301e243d36678236afbfa3bced66a
+      request_id: ${{ inputs.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: >-
+        {"project_path": ${{ toJSON(inputs.project_path) }},
+        "comparator_config_path": ${{ toJSON(inputs.comparator_config_path) }},
+        "formalization_metadata_path": ${{ toJSON(inputs.formalization_metadata_path) }},
+        "authorization_relationship": ${{ toJSON(inputs.authorization_relationship) }}}
